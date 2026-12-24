@@ -10,6 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: No AI attribution in commit messages
+        run: |
+          # Keep this pattern in step with .beads/hooks/commit-msg.
+          ai='claude|anthropic|codex|openai|chatgpt|copilot|gemini|cursor|aider|devin'
+          if git log --format=%B | grep -iE "^[[:space:]]*co-authored-by:.*($ai)|^[^[:alnum:]]*generated (with|by) .*($ai)"; then
+            echo "::error::Commit messages must not carry AI attribution lines (see CLAUDE.md)"
+            exit 1
+          fi
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5

@@ -63,6 +63,10 @@ drone --wifi--> remote --usb--> Pixel 9a (DJI Fly)
 - **Privacy**: never commit flight logs, raw footage or anything carrying GPS coordinates.
 - **Git identity**: this repo uses a personal identity and the personal GitHub account set in
   the local git config; do not change the global config.
+- **No AI attribution in git**: never add `Co-Authored-By` lines for Claude or any assistant,
+  nor a "Generated with" footer, to commits or pull requests. The `commit-msg` hook in
+  `.beads/hooks/` strips them and CI fails if one reaches a branch. AI use is disclosed in
+  `README.md` instead.
 
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:6cd5cc61 -->

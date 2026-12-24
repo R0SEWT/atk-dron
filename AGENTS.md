@@ -3,6 +3,9 @@
 This project uses **bd** (beads) for issue tracking. Run `bd prime` for full workflow context.
 (The detailed beads workflow block below is injected and maintained by `bd init`.)
 
+**No AI attribution in git**: never add `Co-Authored-By` lines for an AI assistant or a
+"Generated with" footer to commits or pull requests. See `CLAUDE.md`, Conventions.
+
 ## Non-Interactive Shell Commands
 
 **ALWAYS use non-interactive flags** with file operations to avoid hanging on confirmation prompts.
