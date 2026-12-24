@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- Millisecond clock for glass-to-glass latency tests: point the drone camera at it.
+     Add ?stream=http://localhost:8889/dron to show a MediaMTX WebRTC stream beside it. -->
+<html lang="es">
+<meta charset="utf-8">
+<title>Reloj de latencia</title>
+<style>
+  body { margin: 0; background: #fff; color: #000; font-family: monospace; text-align: center; }
+  #t { font-size: 17vw; font-weight: bold; line-height: 1.1; }
+  iframe { width: 96vw; height: 54vw; border: 0; }
+</style>
+<div id="t"></div>
+<script>
+  const t = document.getElementById("t");
+  const pad = (n, w) => String(n).padStart(w, "0");
+  (function tick() {
+    const d = new Date();
+    t.textContent = `${pad(d.getMinutes(), 2)}:${pad(d.getSeconds(), 2)}.${pad(d.getMilliseconds(), 3)}`;
+    requestAnimationFrame(tick);
+  })();
+  const s = new URLSearchParams(location.search).get("stream");
+  if (s) document.body.insertAdjacentHTML("beforeend", `<iframe src="${encodeURI(s)}"></iframe>`);
+</script>
+</html>

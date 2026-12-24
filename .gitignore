@@ -22,3 +22,8 @@ __pycache__/
 
 # Beads / Dolt files (added by bd init)
 .beads/proxieddb/
+
+# Third-party sources cloned for evaluation builds
+third_party/
+*.apk
+secrets.properties

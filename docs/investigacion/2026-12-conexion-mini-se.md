@@ -94,9 +94,9 @@ segunda mano o inferido; se trata como hipótesis hasta probarlo.
 - [Open DroneLog](https://github.com/arpanghosh8453/open-dronelog) v4.0.0 (2026-12-07),
   AGPL-3.0: AppImage, `.deb` y Docker; trae una clave DJI compartida por defecto; necesita
   conexión la primera vez que importa un log v13+; exporta CSV, JSON, GPX y KML. *Verificado.*
-  El Mini SE no aparece nombrado: *sin verificar*.
-- Ruta en Android: `Android/data/dji.go.v5/files/FlightRecord`, restringida desde Android 13;
-  se saca por MTP o `adb`. *Sin verificar.*
+  Lee los logs del Mini SE (versión 14): *verificado en mesa (2026-12-23)*.
+- Ruta en Android: `Android/data/dji.go.v5/files/FlightRecord`; se saca con `adb pull`.
+  *Verificado en mesa (2026-12-23, Android 17).*
 - El Mini SE tendría subtítulos de video con telemetría embebida en el MP4. *Sin verificar.*
 
 ## E. Reconstrucción 3D y SLAM
@@ -135,8 +135,10 @@ cómodo para experimentar) y ORB-SLAM3 como línea base clásica sin mantenimien
 ## Lo que no se pudo verificar
 
 - Las notas de versión de MSDK v4 en la web de DJI y un anuncio formal de fin de vida.
-- Si DJI Fly muestra la opción RTMP con el Mini SE.
-- Si DJI Fly bloquea la captura de scrcpy, y la latencia de scrcpy.
-- Si hoy se emiten app keys nuevas para MSDK v4.
-- Si el Pixel 9a con Android 17 usa kernel de 16 KB por defecto.
-- El comportamiento de los subtítulos de video y la ruta de `FlightRecord` en Android 17.
+- La latencia de scrcpy.
+- El comportamiento de los subtítulos de video.
+
+Resuelto después en mesa (ver la bitácora de
+[`../evaluacion-conexion.md`](../evaluacion-conexion.md)): el Pixel 9a con Android 17 usa
+páginas de 4 KB, la ruta de `FlightRecord` es la esperada y DJI sigue emitiendo app keys
+nuevas para MSDK v4, DJI Fly sí ofrece RTMP con el Mini SE y no bloquea la captura de pantalla.

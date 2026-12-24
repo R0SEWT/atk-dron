@@ -44,6 +44,8 @@ drone --wifi--> remote --usb--> Pixel 9a (DJI Fly)
 | `docs/investigacion/2026-12-conexion-mini-se.md` | Web research with sources, labelled verified / unverified |
 | `docs/decisiones/` | Decision records (ADR), one per choice |
 | `src/atk_dron/` | Python package; empty until a software base is chosen |
+| `tools/rosbridge_probe.py` | Bench probe standing in for rosbridge; read-only, never sends flight commands |
+| `third_party/` | Gitignored: sources cloned for evaluation builds, and their secrets |
 | `data/` | Gitignored: raw footage, flight logs, captures |
 
 ## Conventions
