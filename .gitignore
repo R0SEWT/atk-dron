@@ -1,8 +1,11 @@
-# Data layers (medallion) — never commit raw/intermediate data
-data/bronze/
-data/silver/
-data/gold/
-data/_metadata/
+# Raw captures — never commit footage or flight logs (logs carry GPS coordinates)
+data/
+*.mp4
+*.MP4
+*.mov
+*.SRT
+FlightRecord/
+DJIFlightRecord_*.txt
 
 # Python
 __pycache__/

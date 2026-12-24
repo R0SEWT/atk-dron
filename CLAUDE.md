@@ -2,46 +2,65 @@
 
 ## Domain / Scientific Context
 
-<!-- The real-world problem this project addresses. State the claim/objective, the outcome,
-     and — critically — the data provenance (own data? regional/Peruvian domain? public source?).
-     This is the differentiator; be concrete. -->
+- **Problem**: use an original DJI Mini SE (consumer drone, no official open API) as a
+  low-cost platform for computer vision, 3D reconstruction and aerial-robotics experiments,
+  reusing existing open-source software instead of rebuilding it.
+- **Outcome / target**: sprint 1 ends with a measured evaluation of the connection routes
+  (live video, telemetry, control) and a recorded decision on the software base. No
+  flight-control code is written in sprint 1. The longer-term aim is a research result usable
+  for a paper or a funded master's application; the research line is still open.
+- **Data provenance**: own data only — footage and DJI Fly flight logs from the author's own
+  drone and flights. Flight logs contain take-off coordinates, so raw captures live in the
+  gitignored `data/` directory and are never committed to this public repo.
 
-- **Problem**: <!-- fill -->
-- **Outcome / target**: <!-- fill -->
-- **Data provenance**: <!-- fill: source, ownership, how acquired -->
+## Hardware and hard constraints
+
+- DJI Mini SE (original, 2021), physical remote, Enhanced Wi-Fi link, no obstacle sensing,
+  no native waypoints.
+- Pixel 9a on Android 17 running DJI Fly. Its USB-C port is taken by the remote, so `adb` and
+  `scrcpy` run over wireless debugging.
+- ThinkPad T14s, Ubuntu 26.04, Intel iGPU only: local inference means small models on
+  CPU / iGPU (OpenVINO, ONNX Runtime). Google Colab is for heavy offline work.
+- The aircraft is only reachable through DJI Mobile SDK **v4**, which DJI no longer
+  maintains. Treat anything built on it as fragile.
 
 ## Architecture
 
-<!-- How the project runs. If it's a pipeline, describe the stages and the data flow between them. -->
+Sprint 1 has no pipeline yet. The candidate data paths under evaluation:
 
-```bash
-# e.g. uv run ingest && uv run features && uv run model
+```text
+drone --wifi--> remote --usb--> Pixel 9a (DJI Fly)
+    T1  screen mirror   --scrcpy/wifi-->          laptop
+    T2  RTMP livestream --> MediaMTX --RTSP-->    laptop (ffmpeg / OpenCV)
+    T3  FlightRecord logs --adb--> Open DroneLog  --> CSV (offline telemetry)
+    T4  MSDK v4 app (drone-bridge | WenuLink) --> live telemetry + video, virtual stick later
 ```
 
 ## Key Files
 
 | File | Purpose |
 |------|---------|
-| `src/atk_dron/...` | <!-- fill --> |
-| `configs/...` | <!-- fill --> |
-
-## Data Conventions
-
-<!-- Adjust/remove if this is not a data project. Defaults reflect the medallion + polars/duckdb stack. -->
-
-- **Layers**: raw → `data/bronze/`, cleaned → `data/silver/`, analytic → `data/gold/`. All gitignored.
-- **Where it lives**: <!-- fill: gitignored data still needs a home — say where each layer lives and how
-  to rebuild it: regenerable from source (the command) · remote silver (see below) · a private HF
-  Storage Bucket for working data · an HF dataset repo (card + license) for data you publish.
-  Never publish third-party or personal data. See https://github.com/R0SEWT/project-kit/blob/main/catalog/setup-options.md -->
-- **Polars over pandas** everywhere; only drop to numpy when a library requires it.
-- **DuckDB for SQL joins** across parquet; Polars for local transforms.
-- **Remote silver**: reference the remote root via `$SILVER` in SQL when pulling shared data.
-- Keep dates as typed `Date`, never strings, in intermediate tables.
+| `docs/evaluacion-conexion.md` | Evaluation matrix, bench-test protocol, decision criteria, log |
+| `docs/investigacion/2026-12-conexion-mini-se.md` | Web research with sources, labelled verified / unverified |
+| `docs/decisiones/` | Decision records (ADR), one per choice |
+| `src/atk_dron/` | Python package; empty until a software base is chosen |
+| `data/` | Gitignored: raw footage, flight logs, captures |
 
 ## Conventions
 
-<!-- Project-specific rules: ID normalization, seeds, temporal discipline, naming, etc. -->
+- **Language**: `README.md`, code, comments and commit messages in English; working notes and
+  decision records under `docs/` in Spanish.
+- **Evidence labels**: every factual claim in the research notes is `verificado` (read in a
+  primary source, linked) or `sin verificar`. Never promote a claim without a source or a
+  bench test.
+- **Reuse first**: prefer an existing, maintained open-source tool; write code here only when
+  it adds experimental value. No distributed architecture in the early sprints.
+- **Flight safety**: bench-test third-party apps with propellers removed. No software-issued
+  flight commands in sprint 1. Sprint 2 control happens in an open field with the pilot
+  holding the remote.
+- **Privacy**: never commit flight logs, raw footage or anything carrying GPS coordinates.
+- **Git identity**: this repo uses a personal identity and the personal GitHub account set in
+  the local git config; do not change the global config.
 
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:6cd5cc61 -->
@@ -98,3 +117,24 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 - Do not commit or push without clear authority from the active profile or the current user request.
 - If a required sync or push is blocked, stop and report the exact command and error.
 <!-- END BEADS INTEGRATION -->
+
+## Session Close (PR flow — supersedes the generic beads protocol in this file)
+
+`main` is protected: a PR is required, and merges are gated on green CI plus resolved
+review conversations — with **no approval count** (a solo dev can't self-approve, and
+Copilot/Sourcery reviews only ever *Comment*, so they never satisfy a required-approval
+rule). **Do not push directly to `main`.**
+
+At session end:
+1. Commit work on a **branch**; `git push -u origin <branch>`.
+2. Open/update a **PR**; let the configured reviewer (Copilot/Sourcery) run.
+3. The merge waits for **green CI + all review conversations resolved** — never `--admin`.
+4. Tracking: `bd ready` at start; file follow-up issues at close for the cross-session
+   backlog. **TodoWrite is fine for ephemeral, in-session steps.**
+5. `bd dolt push` applies only if a dolt remote is configured; otherwise the git-tracked
+   `.beads/issues.jsonl` is the sync. `bd remember` and an out-of-repo harness `MEMORY.md`
+   don't conflict — use either.
+
+> The generic beads "Session Completion" protocol elsewhere in this file assumes
+> trunk-based development (direct push to `main`, `bd dolt push`) and is **superseded**
+> by this section.
