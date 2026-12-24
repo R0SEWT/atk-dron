@@ -15,7 +15,9 @@ jobs:
 
       - name: No AI attribution in commit messages
         run: |
-          if git log --format=%B | grep -iE '^\s*co-authored-by:.*(claude|anthropic)|generated with \[claude code\]'; then
+          # Keep this pattern in step with .beads/hooks/commit-msg.
+          ai='claude|anthropic|codex|openai|chatgpt|copilot|gemini|cursor|aider|devin'
+          if git log --format=%B | grep -iE "^[[:space:]]*co-authored-by:.*($ai)|^[^[:alnum:]]*generated (with|by) .*($ai)"; then
             echo "::error::Commit messages must not carry AI attribution lines (see CLAUDE.md)"
             exit 1
           fi

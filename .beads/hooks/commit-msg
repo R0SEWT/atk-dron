@@ -5,7 +5,9 @@
 msg="$1"
 [ -f "$msg" ] || exit 0
 tmp="$(mktemp)" || exit 0
-grep -Eiv '^[[:space:]]*co-authored-by:.*(claude|anthropic)|generated with \[claude code\]' "$msg" > "$tmp"
+# Keep this pattern in step with the CI check in .github/workflows/ci.yml.
+ai='claude|anthropic|codex|openai|chatgpt|copilot|gemini|cursor|aider|devin'
+grep -Eiv "^[[:space:]]*co-authored-by:.*($ai)|^[^[:alnum:]]*generated (with|by) .*($ai)" "$msg" > "$tmp"
 if ! cmp -s "$msg" "$tmp"; then
   cat "$tmp" > "$msg"
   echo >&2 "commit-msg: removed AI attribution lines from the commit message"
