@@ -39,16 +39,24 @@ Descartados o fuera por ahora:
 
 ## Consecuencias
 
-- **El video de drone-bridge no funciona en este teléfono**: entrega cuadros a 28 fps pero
-  totalmente negros, también con la cámara apuntando a una pantalla encendida. La app decodifica
+- **El video de drone-bridge llega negro a la laptop en este teléfono**: entrega cuadros a
+  28 fps pero totalmente negros, también con la cámara apuntando a una pantalla encendida. La app decodifica
   por hardware en el teléfono y el decodificador se reinicia en bucle; coincide con el fallo
   conocido de MSDK v4 en Pixel recientes.
+- **La app sí decodifica, pero a ratos**: el piloto vio dos veces, en la pantalla de
+  drone-bridge, la imagen que captaba la cámara del dron durante un instante. Encaja con el
+  registro: el decodificador por hardware se recrea unas 25 veces por minuto, así que pinta
+  algunos cuadros y vuelve a negro. La app reenvía lo que haya en su vista previa
+  (`TextureView.getBitmap()` en `DroneVideoFeed.kt`), y en las dos mediciones desde la laptop
+  (22 s y 30 s) solo llegó negro. El fallo es de estabilidad del decodificador, no de ausencia
+  total de video.
 - Mientras eso no se arregle, **video (DJI Fly) y control (drone-bridge) son excluyentes**: se
   usó una app u otra, nunca las dos, porque cada una toma el enlace USB con el mando. No se probó
   si pueden convivir.
-- Por tanto la primera tarea del sprint 2 es darle video a drone-bridge. La opción preferida
-  es reenviar el H.264 crudo que entrega el SDK y decodificarlo en la laptop, lo que evita el
-  decodificador del teléfono; la alternativa es forzar decodificación por software.
+- Por tanto la primera tarea del sprint 2 es darle video estable a drone-bridge. Primero,
+  lo barato: averiguar por qué se reinicia el decodificador y probar la decodificación por
+  software. Si no basta, reenviar el H.264 crudo que entrega el SDK y decodificarlo en la
+  laptop, lo que evita el decodificador del teléfono.
 - 0,45 s de retardo sirve para observar y para seguimiento lento; no sirve para un lazo de
   control rápido.
 - Todo depende de MSDK v4, que DJI ya no mantiene. Una actualización de Android o del firmware
@@ -57,6 +65,7 @@ Descartados o fuera por ahora:
 
 ## Pendiente
 
-- Repetir la prueba de video de drone-bridge de día, para descartar del todo la oscuridad.
+- Repetir la prueba de video de drone-bridge de día, mirando la vista previa de la app en el
+  teléfono a la vez que lo que llega a la laptop, para saber si la app decodifica algo.
 - Medir la latencia leyendo el RTSP con OpenCV, que es como lo consumirá el código.
 - Probar el virtual stick: sin hélices primero, luego en campo abierto.

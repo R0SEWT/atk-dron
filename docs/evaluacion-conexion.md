@@ -21,7 +21,7 @@ Estados: `pendiente`, `funciona`, `no funciona`. Toda celda medida lleva fecha e
 | T1 — scrcpy (espejo de DJI Fly) | funciona el espejo; falta la vista de cámara | — | 2424×1080 H.264 | solo en pantalla | ninguna | mínimo | scrcpy activo | Apache-2.0 |
 | T2 — DJI Fly RTMP → MediaMTX | **funciona** — elegida para video | ≈0,45 s | 1920×1080 H.264, ~30 fps, con audio AAC | ninguna | ninguna | bajo | MediaMTX activo | MIT |
 | T3 — FlightRecord → Open DroneLog | **funciona** | offline | ~10 Hz | completa, offline | ninguna | bajo | activo | AGPL-3.0 |
-| T4a — drone-bridge (MSDK v4) | telemetría **funciona** — elegida para control; **video en negro** | sin medir | cuadros negros a 28 fps | en vivo (ROS 2) | virtual stick | alto | 2 commits, 1 autor | MIT |
+| T4a — drone-bridge (MSDK v4) | telemetría **funciona** — elegida para control; **video intermitente**, negro en la laptop | sin medir | cuadros negros a 28 fps | en vivo (ROS 2) | virtual stick | alto | 2 commits, 1 autor | MIT |
 | T4b — WenuLink (MSDK v4) | pendiente | — | — | en vivo (MAVLink) | en desarrollo | alto | activo, 1 equipo | GPL-3.0 |
 | Referencia — RosettaDrone | descartado como base | — | — | MAVLink | virtual stick | alto | parado desde 2025-01 | BSD-3 |
 
@@ -132,5 +132,6 @@ Registrada en [`decisiones/0001-software-base.md`](decisiones/0001-software-base
 | 2026-12-23 | T1, con dron | La vista de cámara de DJI Fly no bloquea la captura. scrcpy por el hotspot dio 19 fps a 1280×570 sobre una pantalla casi estática. Cada ejecución del scrcpy de snap reinicia el servidor `adb` y tumba los túneles `adb reverse`: no se puede usar a la vez que T2 o T4 sin rehacerlos |
 | 2026-12-23 | Latencia T2 | Cámara del dron apuntando a `tools/reloj.html`, con el stream WebRTC de MediaMTX en la misma página. Cuatro capturas: 0,49 · 0,43 · 0,43 · 0,50 s → **≈0,45 s**. El dígito de los milisegundos sale movido en el video, así que la precisión es de centésimas |
 | 2026-12-23 | Video T4a, con luz | Con la cámara viendo la pantalla encendida (la misma escena que T2 mostraba bien), drone-bridge entregó 555 cuadros a 27,8 fps en 1920 px, **todos idénticos y negros**. Queda confirmado que el video de la app no funciona en este teléfono; no era solo la oscuridad |
+| 2026-12-23 | Observación del piloto | Vio dos veces, en la pantalla de drone-bridge, un destello con la imagen que captaba la cámara. La app decodifica por momentos; lo que llega a la laptop en las mediciones fue siempre negro. No se pudo comprobar desde la laptop: `adb` ya estaba de vuelta en modo USB |
 | 2026-12-23 | Red | `ufw` en la laptop bloquea las conexiones entrantes desde el teléfono; se resuelve con `adb reverse` sin tocar el cortafuegos |
 | 2026-12-23 | T2, lado laptop | MediaMTX 1.23.0 en Docker recibe un H.264 720p sintético por RTMP y lo sirve por RTSP (publicado y leído con GStreamer). Falta la mitad del teléfono: confirmar el menú RTMP de DJI Fly con el Mini SE |
