@@ -6,6 +6,9 @@ msg="$1"
 [ -f "$msg" ] || exit 0
 tmp="$(mktemp)" || exit 0
 # Keep this pattern in step with the CI check in .github/workflows/ci.yml.
+# Accepted limitation: the names below match anywhere in a co-author line, so a human
+# co-author whose name or address contains one (say "Devin" or "@openai.com") is stripped
+# too. If that ever applies, narrow the list here and in the CI check together.
 ai='claude|anthropic|codex|openai|chatgpt|copilot|gemini|cursor|aider|devin'
 grep -Eiv "^[[:space:]]*co-authored-by:.*($ai)|^[^[:alnum:]]*generated (with|by) .*($ai)" "$msg" > "$tmp"
 if ! cmp -s "$msg" "$tmp"; then

@@ -67,6 +67,9 @@ drone --wifi--> remote --usb--> Pixel 9a (DJI Fly)
   nor a "Generated with" footer, to commits or pull requests. The `commit-msg` hook in
   `.beads/hooks/` strips them and CI fails if one reaches a branch. AI use is disclosed in
   `README.md` instead.
+  Accepted limitation: both match assistant names anywhere in a co-author line, so a human
+  co-author whose name or address contains one (e.g. "Devin", `@openai.com`) would be
+  stripped too; narrow the `ai=` list in the hook and the CI step together if that happens.
 
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:6cd5cc61 -->
