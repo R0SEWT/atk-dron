@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+# Removes AI attribution lines from commit messages before the commit is created.
+# Project rule: commits are authored by the human; AI use is disclosed in README.md,
+# not in git metadata. This file is ours, not managed by beads.
+msg="$1"
+[ -f "$msg" ] || exit 0
+tmp="$(mktemp)" || exit 0
+grep -Eiv '^[[:space:]]*co-authored-by:.*(claude|anthropic)|generated with \[claude code\]' "$msg" > "$tmp"
+if ! cmp -s "$msg" "$tmp"; then
+  cat "$tmp" > "$msg"
+  echo >&2 "commit-msg: removed AI attribution lines from the commit message"
+fi
+rm -f "$tmp"
+exit 0
