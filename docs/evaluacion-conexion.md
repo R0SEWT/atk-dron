@@ -99,6 +99,70 @@ Reloj en una terminal, sin instalar nada:
 while :; do printf '\r%s' "$(date +%T.%3N)"; done
 ```
 
+## Pruebas de campo — 2026-12-25 (playa y totoral)
+
+Primer uso fuera de la mesa. Viento notable, dron sin tarjeta SD, laptop y teléfono con batería.
+Solo observación: ningún comando de vuelo salió del software.
+
+| Prueba | Resultado |
+|---|---|
+| Video en vivo en vuelo (T2) | **Funciona.** Dos vuelos de ~9 y ~11 min, 1080p, sin cortes. MediaMTX grabó el stream (509 y 580 MB) con `MTX_PATHDEFAULTS_RECORD=yes` |
+| Detector en vivo | `tools/detect_stream.py` con YOLOX-tiny (ONNX, CPU): 7,5 cuadros/s procesando 4360 de 15154 cuadros recibidos, mientras la laptop también recibía y grababa. **Ninguna ave detectada**; sí personas (1232 cuadros) y falsos "boat" sobre la pista |
+| Velocidad de los modelos (laptop con batería) | YOLOX-tiny 13,4 cuadros/s; YOLOX-s 5,2; con recortes 2×: 1,6 (s) y 3,7 (tiny, 3×). La detección por recortes no es viable en vivo en esta máquina |
+| Captura para 3D | 226 cuadros nítidos extraídos del segundo vuelo. Tomas oblicuas de las pozas muy buenas; cenitales a ~8–10 m en vez de los 20–25 m planeados; un tramo movido |
+| Mapa de totora por color | **No funciona.** Umbrales de color y textura marcan el pasto y la arena, no la totora de las pozas, que es verde oscura. Hace falta segmentación por forma |
+| Telemetría | 3 logs `FlightRecord` del día copiados por `adb` |
+
+Lecciones operativas:
+
+- El teléfono hace de pantalla, codificador y hotspot: llegó al 7 %. El mando **no** lo carga
+  (Android reporta "sin carga"). Llevar batería externa.
+- `adb` por red se pierde al devolver el teléfono a modo USB: hay que enchufarlo a la laptop
+  una vez antes de despegar. Sin eso no hay video en vivo, y sin SD el vuelo no deja video.
+- Una pulsación de más de "atrás" por `adb` saca a DJI Fly de la vista de cámara; cerrar el
+  panel de ajustes tocando fuera de él.
+- Una sesión de Colab sin uso fue liberada en menos de dos horas y se perdió lo instalado.
+- Se voló sobre personas y un estacionamiento: planear la ruta para evitarlo.
+
+## Procesamiento posterior — 2026-12-25 a 2026-12-27 (Colab T4)
+
+Todo sobre video retransmitido (1080p) o sobre la copia de baja calidad que DJI Fly guarda
+en el teléfono (720p); el dron no llevaba SD. Scripts en `tools/colab/`.
+
+| Análisis | Resultado |
+|---|---|
+| Detección de aves offline (RF-DETR Large + SAHI, 1 de cada 10 cuadros) | 448 detecciones "bird" en 202 de 1555 cuadros; **ninguna ave confirmada**. Casi todo son perros, personas, basura y las propias pozas. Quedan 3 candidatos dudosos. El modelo está entrenado con COCO, no con vistas aéreas |
+| Reconstrucción 3D (COLMAP 4.2.1 + gsplat 1.5.3, 226 cuadros) | **Parcial.** 131 cuadros registrados (58 %), 72 765 puntos, 1,05 px de reproyección. 3DGS a 7k iteraciones: PSNR 22,5 dB, SSIM 0,593 en vistas reservadas (de 13,9 a 29,2 dB). Bien en las oblicuas; las cenitales a 8–10 m no se enlazaron |
+| Modelos feed-forward (LingBot-Map, MapAnything) | **Peores que COLMAP** en precisión: error epipolar de 33,7 y 47,6 px frente a 0,71 px, aunque dan pose a los 226 cuadros en ~3 min. LingBot-Map recupera bien la franja 75–110 s que COLMAP perdió. Delta3R y WorldMirror 3 no tienen código ni pesos publicados (2026-12-27) |
+| Inventario de pozas (SAM 2.1 + reglas de color y textura) | **Funciona.** A 65 m: 16 pozas (15 totora, 1 agua). A 93 m: 23 (18 totora, 1 agua, 4 vacías o con pasto), con 2 omitidas y 2 falsas en la revisión a ojo. Áreas de 22 a 210 m², margen estimado ±15–25 % |
+
+Notas:
+
+- Los conteos del inventario no se suman entre cuadros: las tomas se solapan.
+- Las áreas dependen de la altura del log (relativa al despegue), de suponer suelo plano y de
+  un campo de visión asumido (70,6° horizontal). Falta medir una poza en campo para calibrar.
+- La revisión de aciertos la hizo una IA mirando las imágenes; falta validación de alguien que
+  conozca el humedal.
+- DJI Fly guarda en `DCIM/DJI Album` del teléfono un video de baja calidad cuando se graba sin
+  SD: de ahí salieron las tomas altas del inventario.
+- Ultralytics (AGPL-3.0) se dejó fuera por la licencia; se usó RF-DETR (Apache-2.0).
+
+## Incidente — 2026-12-26, caída del dron
+
+Vuelo de 49 s, de noche, a 1 m de altura y con 0 satélites. Según el log:
+
+1. A los 27 s pierde el posicionamiento visual y pasa a modo Atti (sin mantener posición).
+2. Deriva; hacia los 37 s el sensor de altura pasa de 1,3 m a 8,5 m: salió del borde.
+3. A los 41 s se inclina 84° y aparece "Motor Blocked": una hélice golpeó un obstáculo.
+4. Cae unos cuatro pisos. Batería 75 % y señal del mando 100 % durante todo el vuelo.
+
+Daño: un brazo arrancado de su anclaje al cuerpo (los tornillos salieron de los postes de la
+carcasa), borde de la carcasa astillado, cables del motor sin cortar. El log marca además
+"Gimbal Stuck" al final. Pendiente de servicio técnico.
+
+Reglas que salen de aquí: no despegar con 0 satélites, no volar de noche a baja altura, no
+volar junto a bordes, y aterrizar en cuanto DJI Fly avise modo Atti.
+
 ## Criterios de decisión
 
 1. Funciona con Mini SE + Pixel 9a / Android 17 (eliminatorio).
